@@ -2,17 +2,14 @@ import Link from "next/link";
 
 const services=[
   {
-    number:"01",
     title:"Auto Insurance",
     text:"We help you find the coverage you need for your car without paying for things you do not need."
   },
   {
-    number:"02",
     title:"Home Insurance",
     text:"Protect your home and belongings with coverage that makes sense for your property and your budget."
   },
   {
-    number:"03",
     title:"Life Insurance",
     text:"Simple life insurance options to help protect the people who depend on you."
   }
@@ -32,7 +29,6 @@ export default function Home(){
           </div>
         </div>
         <aside className="quote-card">
-          <span className="kite-mark">◆</span>
           <p className="quote-kicker">David Carranza</p>
           <h2>We make insurance simple.</h2>
           <p>You tell us what you need. We do everything we can to find coverage that protects what matters at a rate that fits your budget.</p>
@@ -54,7 +50,6 @@ export default function Home(){
       <div className="service-grid">
         {services.map(s=>
           <article className="service" key={s.title}>
-            <span>{s.number}</span>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
             <Link href="/contact">Get a quote <b>→</b></Link>
@@ -71,7 +66,7 @@ export default function Home(){
         </div>
         <div>
           <p>We take the time to understand what you actually need. Then we look for practical coverage at a price that makes sense. No pressure. No confusing insurance talk. Just real help.</p>
-          <Link className="text-link" href="/contact">See how much you can save →</Link>
+          <Link className="text-link" href="/contact">See how much you can save</Link>
         </div>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import type {Metadata} from "next";
+import type {Metadata,Viewport} from "next";
 import "./globals.css";
 import {Footer,Header} from "./components";
 
@@ -25,6 +25,22 @@ export const metadata:Metadata={
   }
 };
 
+export const viewport:Viewport={themeColor:[
+  {media:"(prefers-color-scheme: light)",color:"#ffffff"},
+  {media:"(prefers-color-scheme: dark)",color:"#0b1523"}
+]};
+
+const business={
+  "@context":"https://schema.org",
+  "@type":"InsuranceAgency",
+  name:"David's Insurance",
+  url:"https://davidsinsurance.org",
+  telephone:"+1-800-542-4242",
+  email:"davidscarinsurance@gmail.com",
+  image:"https://davidsinsurance.org/opengraph-image",
+  address:{"@type":"PostalAddress",streetAddress:"14445 Victory Blvd.",addressLocality:"Van Nuys",addressRegion:"CA",postalCode:"91401",addressCountry:"US"}
+};
+
 export default function RootLayout({children}:{children:React.ReactNode}){
-  return <html lang="en"><body><Header/><main>{children}</main><Footer/></body></html>
+  return <html lang="en"><body><Header/><main>{children}</main><Footer/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(business)}}/></body></html>
 }
