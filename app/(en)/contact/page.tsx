@@ -1,5 +1,6 @@
 "use client";
 import {FormEvent,useRef,useState} from "react";
+import {visitSource} from "../../../lib/visit-source";
 type Coverage="auto"|"home"|"life";type LifeType="term"|"whole"|"final"|"unsure";
 const lifeAmounts:Record<LifeType,string[]>={term:["$100,000","$250,000","$500,000","$750,000","$1,000,000","$1,500,000","$2,000,000","Not sure"],whole:["$10,000","$25,000","$50,000","$100,000","$250,000","$500,000","Not sure"],final:["$5,000","$10,000","$15,000","$20,000","$25,000","$30,000","$40,000","$50,000","Not sure"],unsure:["$25,000","$50,000","$100,000","$250,000","$500,000","$1,000,000","Not sure"]};
 
@@ -45,7 +46,7 @@ export default function Contact(){
  async function submit(e:FormEvent<HTMLFormElement>){
    e.preventDefault(); const form=e.currentTarget; setStatus("sending"); setMsg("");
    try{
-     const data:Record<string,unknown>=Object.fromEntries(new FormData(form).entries());
+     const data:Record<string,unknown>={...visitSource(),...Object.fromEntries(new FormData(form).entries())};
      if(coverage==="auto") {
        data.vehicles=Array.from({length:vehicleCount},(_,i)=>Object.fromEntries(
          ["vin","year","makeModel","use","annualMiles"].map(field=>[field,data[`vehicle-${i+1}-${field}`]||""])
@@ -65,7 +66,7 @@ export default function Contact(){
      setStatus("success");setMsg("Quote request received. David will contact you shortly.");form.reset();setDobText("");setCoverage("auto");setLifeType("term");setDriverCount(0);setVehicleCount(1);setAutoType("personal");
    }catch(err){setStatus("error");setMsg(err instanceof Error?err.message:"We could not send your request. Please try again.");}
  }
- return <section className="inner shell"><p className="eyebrow">Get a personalized quote</p><h1>Request a quote.</h1><div className="contact-grid"><div><p className="lead">Share a few details and we’ll contact you to review coverage options. No obligation.</p><div className="contact-list"><a href="tel:+18005424242"><small>Call</small>1-800-542-4242</a><a href="mailto:davidscarinsurance@gmail.com"><small>Email</small>davidscarinsurance@gmail.com</a><div><small>Office</small>14445 Victory Blvd.<br/>Van Nuys, CA 91401</div></div></div>
+ return <section className="inner shell"><p className="eyebrow">Get a personalized quote</p><h1>Request a quote.</h1><div className="contact-grid"><div><p className="lead">Share a few details and we’ll contact you to review coverage options. No obligation. Only want a call? <a href="/#call">Ask for one</a> with just your name, phone and ZIP.</p><div className="contact-list"><a href="tel:+18005424242"><small>Call</small>1-800-542-4242</a><a href="mailto:davidscarinsurance@gmail.com"><small>Email</small>davidscarinsurance@gmail.com</a><div><small>Office</small>14445 Victory Blvd.<br/>Van Nuys, CA 91401</div></div></div>
  <form className="form quote-form" onSubmit={submit} autoComplete="on">
  <fieldset className="coverage-picker"><legend>What would you like to insure?</legend><div>{(["auto","home","life"] as Coverage[]).map(item=><button key={item} type="button" aria-pressed={coverage===item} className={coverage===item?"active":""} onClick={()=>setCoverage(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</div><input type="hidden" name="insurance-type" value={coverage}/></fieldset>
  <div className="form-section-title">Contact information</div>

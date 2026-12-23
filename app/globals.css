@@ -115,6 +115,56 @@ a,button,select,input,label{touch-action:manipulation;-webkit-tap-highlight-colo
 .legal-card p{color:var(--muted)}
 .legal-card a{color:var(--accent);font-weight:700}
 
+.nav a.language-link{padding:0 12px;color:var(--accent)}
+
+/* Guides: one readable column of text beside a checklist that stays in view. */
+.guides{padding:110px 0}
+.guides .section-heading .lead{margin:18px 0 0}
+.guides-more{font:400 clamp(1.8rem,3vw,2.4rem)/1.1 Georgia,serif;margin:0 0 26px}
+.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.guide-card{display:flex;flex-direction:column;gap:8px;padding:24px 26px;border-radius:20px;background:var(--surface);transition:background-color .15s var(--ease)}
+.guide-card:hover{background:var(--quiet-hover)}
+.guide-card:active{opacity:.62;transition:none}
+.guide-card small{color:var(--accent);font-weight:800;font-size:.8rem}
+.guide-card span{font-weight:700;line-height:1.4}
+.guide{padding-bottom:70px}
+.guide h1{font-size:clamp(2.4rem,4.6vw,4.2rem);line-height:1.04;max-width:20ch;overflow-wrap:break-word}
+.guide-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:70px;margin-top:70px;align-items:start}
+.guide-text section+section{margin-top:48px}
+.guide-text h2,.checklist h2,.call-section h2,.questions h2{font:400 clamp(1.6rem,2.6vw,2.1rem)/1.15 Georgia,serif;margin:0 0 14px;text-wrap:balance}
+.guide-text p{color:var(--muted);margin:0 0 16px;max-width:65ch}
+.guide-text ul{margin:0;padding-left:20px;color:var(--muted);max-width:65ch}
+.guide-text li{margin-bottom:9px;padding-left:4px}
+.guide-text li::marker{color:var(--accent)}
+.table-scroll{overflow-x:auto;border-radius:18px;background:var(--surface);margin:18px 0}
+table{width:100%;border-collapse:collapse;font-size:.95rem;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:13px 18px}
+thead th{padding-top:18px;color:var(--accent);font-size:.85rem}
+tbody tr:nth-child(odd){background:var(--quiet)}
+tbody td{color:var(--muted)}
+.checklist{position:sticky;top:104px;background:var(--surface);border-radius:28px;padding:34px}
+.checklist ul{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:13px}
+.checklist li{position:relative;padding-left:32px;line-height:1.45}
+.checklist li::before{content:"";position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:6px;background:var(--field);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.print-only{display:none}
+.call-section{display:grid;grid-template-columns:.75fr 1.25fr;gap:90px;padding:70px 0;scroll-margin-top:30px}
+.call-section h2{font-size:clamp(2rem,3.6vw,3rem)}
+.call-section .lead{margin:0}
+.call-form small{display:block;margin-top:8px;font-weight:400;color:var(--muted);font-size:.85rem}
+.call-form .form-note a{color:var(--accent);font-weight:700}
+.call-done{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0}
+.call-done h3{font:400 1.8rem/1.15 Georgia,serif;margin:0 0 10px}
+.call-done p{margin:0 0 22px;color:var(--muted)}
+.leave-empty{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.questions{padding:40px 0 30px}
+.questions details{background:var(--surface);border-radius:18px;margin-bottom:10px}
+.questions summary{padding:18px 24px;font-weight:700;cursor:pointer;min-height:44px}
+.questions details p{margin:0;padding:0 24px 20px;color:var(--muted);max-width:70ch}
+.guide-note{color:var(--muted);font-size:.9rem;margin:20px 0 0;max-width:80ch}
+.guide-note a{text-decoration:underline;text-underline-offset:3px}
+.questions+.guides{padding-top:50px}
+.lead a{color:var(--accent);font-weight:700}
+
 footer{background:var(--deep);color:#fff;padding:70px 0 30px}
 .footer-grid{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:70px}
 .footer-grid img{display:block;width:220px;height:55px;filter:brightness(0) invert(1)}
@@ -131,6 +181,10 @@ footer{background:var(--deep);color:#fff;padding:70px 0 30px}
   .hero{padding:56px 0 64px}
   .hero-grid,.trust-grid,.contact-grid{grid-template-columns:1fr;gap:44px}
   .service-grid{grid-template-columns:1fr;gap:14px}
+  .nav-wide{display:none!important}
+  .guide-body,.call-section{grid-template-columns:minmax(0,1fr);gap:40px}.guide-body{margin-top:48px}
+  .checklist{position:static}.guide-grid{grid-template-columns:1fr 1fr}
+  .guides{padding:72px 0}.call-section{padding:48px 0}
   .footer-grid{grid-template-columns:1fr 1fr;gap:40px}.footer-grid>div:first-child{grid-column:1/-1}
   .legal-card{padding:30px}.inner{padding:56px 0 80px}
 }
@@ -143,6 +197,7 @@ footer{background:var(--deep);color:#fff;padding:70px 0 30px}
   .form{grid-template-columns:1fr;padding:26px 20px;border-radius:24px}.form label{grid-column:1/-1}
   .footer-grid{grid-template-columns:1fr}.footer-grid>div:first-child{grid-column:auto}
   .footer-bottom{display:grid;gap:8px}
+  .guide-grid{grid-template-columns:1fr}.checklist{padding:28px 22px}th,td{padding:12px 14px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 /* People who ask for stronger edges still get them. */
@@ -150,4 +205,16 @@ footer{background:var(--deep);color:#fff;padding:70px 0 30px}
 @media(max-width:360px){
   .nav{gap:4px}.nav img{width:128px;height:32px}.nav nav a{padding:0 6px}
   .inner h1{font-size:2.4rem;overflow-wrap:anywhere}
+}
+
+/* Printing a guide gives the checklist alone, on one clean page. */
+@page{margin:18mm}
+@media print{
+  :root{color-scheme:light}
+  .site-header,footer,.guide-top,.guide-text,.call-section,.questions,.guides,.print-button{display:none!important}
+  .guide,.guide-body{display:block;margin:0;padding:0}
+  .checklist{position:static;background:none;padding:0;color:#000}
+  .checklist li{margin-bottom:8px;break-inside:avoid}
+  .checklist li::before{box-shadow:none;border:1.5px solid #000;background:none}
+  .print-only{display:block;margin-top:28px;font-size:.85rem}
 }
