@@ -3,3 +3,5 @@
 .open-next
 .wrangler
 node_modules
+.test
+*.tsbuildinfo

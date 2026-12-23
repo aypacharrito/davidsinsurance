@@ -1,6 +1,6 @@
 import {ImageResponse} from "next/og";
 
-export const alt="David's Insurance. Save money. Stay covered.";
+export const alt="David's Insurance. Understand your options before you decide.";
 export const size={width:1200,height:630};
 export const contentType="image/png";
 
@@ -25,10 +25,10 @@ export default function Image(){
 
       <div style={{display:"flex",flexDirection:"column",maxWidth:970}}>
         <div style={{display:"flex",fontSize:72,fontWeight:800,lineHeight:1.04,letterSpacing:"-0.04em"}}>
-          Save money. Stay covered.
+          Understand your options before you decide.
         </div>
         <div style={{display:"flex",marginTop:26,fontSize:30,lineHeight:1.35,color:"#f3f6f8"}}>
-          Auto, home and life insurance with real help finding a rate that fits your budget.
+          Auto, home and life insurance help in Van Nuys, California.
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import {emailDavid,escapeHtml,saveToPacifica} from "../../../lib/delivery";
 import {normalizeQuoteRequest} from "../../../lib/quote-request";
 import {NextRequest,NextResponse} from "next/server";
 
@@ -34,93 +35,32 @@ const LABELS:Record<string,string>={
   weight:"Weight",
   "existing-life-insurance":"Existing life insurance",
   notes:"Notes",
-  "sms-consent":"SMS consent"
+  "sms-consent":"SMS consent",
+  "landing-page":"First page",
+  referrer:"Came from",
+  utm_source:"Campaign source",
+  utm_medium:"Campaign medium",
+  utm_campaign:"Campaign name",
+  utm_content:"Campaign asset"
 };
 
 const clean=(v:unknown,max=2000)=>
   String(v??"").replace(/\u0000/g,"").trim().slice(0,max);
 
-const esc=(s:string)=>
-  s.replace(/&/g,"&amp;")
-   .replace(/</g,"&lt;")
-   .replace(/>/g,"&gt;")
-   .replace(/"/g,"&quot;")
-   .replace(/'/g,"&#039;");
-
 const validEmail=(s:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
-async function sendToPacifica(data:Record<string,string>,vehicles:ReturnType<typeof normalizeQuoteRequest>["vehicles"]) {
-  const url=(process.env.PACIFICA_CRM_LEAD_URL?.trim() ||
-    "https://pacificacrm.com/api/integrations/leads?workspace=user_3IO1vkCV5ltKY8npgIoZpwKrQTV&source=David%27s%20Insurance%20Website");
-  const secret=(
-    process.env.PACIFICA_CRM_WEBHOOK_SECRET?.trim() ||
-    process.env.LEAD_WEBHOOK_SECRET?.trim() ||
-    process.env.SMARTFINANCIAL_WEBHOOK_SECRET?.trim()
-  );
-
-  if(!url||!secret){
-    console.warn("Pacifica CRM lead sync is not configured: no supported webhook secret env var was found.");
-    return {ok:false,skipped:true};
-  }
-
-  const payload={
-    ...data,
-    vehicles,
-    product:data["insurance-type"]==="auto"?(data["auto-type"]==="commercial"?"Commercial Auto":"Personal Auto"):data["insurance-type"],
-    source:"David's Insurance Website",
-    brand:"David's Insurance",
-    disposition:"Received - not worked yet",
-    received:new Date().toISOString(),
-  };
-
-  let lastStatus=0;
-  let lastBody="";
-
-  // One automatic retry for a temporary CRM/network failure.
-  for(let attempt=0;attempt<2;attempt++){
-    try{
-      const response=await fetch(url,{
-        method:"POST",
-        headers:{
-          "Content-Type":"application/json",
-          "x-pacifica-webhook-secret":secret,
-        },
-        body:JSON.stringify(payload),
-        cache:"no-store",
-      });
-
-      if(response.ok){
-        return {ok:true,skipped:false};
-      }
-
-      lastStatus=response.status;
-      lastBody=await response.text();
-
-      // Don't retry auth/config/bad request problems.
-      if(response.status<500)break;
-    }catch(error){
-      lastBody=error instanceof Error?error.message:String(error);
-    }
-
-    if(attempt===0){
-      await new Promise(resolve=>setTimeout(resolve,350));
-    }
-  }
-
-  console.error("Pacifica CRM lead sync failed",lastStatus,lastBody);
-  return {ok:false,skipped:false};
-}
+const sendToPacifica=(data:Record<string,string>,vehicles:ReturnType<typeof normalizeQuoteRequest>["vehicles"])=>saveToPacifica({
+  ...data,
+  vehicles,
+  product:data["insurance-type"]==="auto"?(data["auto-type"]==="commercial"?"Commercial Auto":"Personal Auto"):data["insurance-type"],
+  source:"David's Insurance Website",
+  brand:"David's Insurance",
+  disposition:"Received - not worked yet",
+  received:new Date().toISOString()
+});
 
 export async function POST(req:NextRequest){
   try{
-    const key=process.env.RESEND_API_KEY;
-    if(!key){
-      return NextResponse.json(
-        {error:"Quote email service is not configured yet."},
-        {status:500}
-      );
-    }
-
     const body=await req.json();
 
     if(!body||typeof body!=="object"||Array.isArray(body)){
@@ -159,10 +99,10 @@ export async function POST(req:NextRequest){
       .map(([k,v])=>
         `<tr>
           <td style="padding:10px 12px;border-bottom:1px solid #e6e8eb;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:19px;color:#627083;font-weight:700;vertical-align:top;width:38%;">
-            ${esc(LABELS[k]??k)}
+            ${escapeHtml(LABELS[k]??k)}
           </td>
           <td style="padding:10px 12px;border-bottom:1px solid #e6e8eb;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#13243c;vertical-align:top;">
-            ${esc(k==="sms-consent"?(v==="yes"?"Yes":"No"):v)}
+            ${escapeHtml(k==="sms-consent"?(v==="yes"?"Yes":"No"):v)}
           </td>
         </tr>`
       ).join("");
@@ -192,13 +132,13 @@ export async function POST(req:NextRequest){
           <tr>
             <td bgcolor="#142b4b" style="padding-top:24px;padding-right:28px;padding-bottom:24px;padding-left:28px;background-color:#142b4b;">
               <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#f8a496;font-weight:700;">DAVID'S INSURANCE</p>
-              <h1 style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:31px;color:#ffffff;font-weight:700;">New ${esc(coverage.toUpperCase())} quote request</h1>
+              <h1 style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:31px;color:#ffffff;font-weight:700;">New ${escapeHtml(coverage.toUpperCase())} quote request</h1>
             </td>
           </tr>
           <tr>
             <td bgcolor="#ffffff" style="padding-top:24px;padding-right:28px;padding-bottom:10px;padding-left:28px;background-color:#ffffff;">
-              <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;color:#13243c;font-weight:700;">${esc(name)}</p>
-              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#627083;">${esc(phone)} · ${esc(email)}</p>
+              <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:18px;line-height:25px;color:#13243c;font-weight:700;">${escapeHtml(name)}</p>
+              <p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;color:#627083;">${escapeHtml(phone)} · ${escapeHtml(email)}</p>
             </td>
           </tr>
           <tr>
@@ -215,46 +155,18 @@ export async function POST(req:NextRequest){
 </body>
 </html>`;
 
-    const emailResponse=await fetch("https://api.resend.com/emails",{
-      method:"POST",
-      headers:{
-        Authorization:`Bearer ${key}`,
-        "Content-Type":"application/json"
-      },
-      body:JSON.stringify({
-        from:process.env.QUOTE_FROM_EMAIL||
-          "David's Insurance Website <quotes@davidsinsurance.org>",
-        to:[
-          process.env.QUOTE_TO_EMAIL||
-          "davidscarinsurance@gmail.com"
-        ],
-        subject,
-        text,
-        html,
-        reply_to:email
-      }),
-      cache:"no-store"
-    });
+    const [crm,emailed]=await Promise.all([crmPromise,emailDavid({subject,text,html,replyTo:email})]);
 
-    if(!emailResponse.ok){
-      console.error("Resend error",emailResponse.status,await emailResponse.text());
-      // Still let the CRM attempt finish before returning.
-      await crmPromise;
+    // The request is received if either copy is safe. Asking the customer to
+    // send it again when one copy already arrived would only make a duplicate.
+    if(!crm.saved&&!emailed){
       return NextResponse.json(
-        {error:"We could not send your request. Please try again."},
+        {error:"We could not send your request. Please try again or call 1-800-542-4242."},
         {status:502}
       );
     }
 
-    const crm=await crmPromise;
-
-    // Customer submission succeeds if the email is safely delivered.
-    // CRM errors are logged server-side so a CRM outage does not make
-    // the customer resubmit and create duplicate inquiries.
-    return NextResponse.json({
-      ok:true,
-      crmSynced:crm.ok,
-    });
+    return NextResponse.json({ok:true,crmSynced:crm.inWorkspace});
 
   }catch(error){
     console.error("Quote form error",error);

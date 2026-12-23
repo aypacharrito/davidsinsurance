@@ -1,4 +1,9 @@
+import type {Metadata} from "next";
 import Link from "next/link";
+import {CallRequestForm} from "../call-request-form";
+import {GuideList} from "../guide-page";
+
+export const metadata:Metadata={alternates:{canonical:"/",languages:{en:"/",es:"/es","x-default":"/"}}};
 
 const services=[
   {
@@ -66,9 +71,20 @@ export default function Home(){
         </div>
         <div>
           <p>We take the time to understand what you actually need. Then we look for practical coverage at a price that makes sense. No pressure. No confusing insurance talk. Just real help.</p>
-          <Link className="text-link" href="/contact">See how much you can save</Link>
+          <Link className="text-link" href="/contact">Get a quote</Link>
         </div>
       </div>
+    </section>
+
+    <GuideList language="en"/>
+
+    <section className="call-section shell" id="call">
+      <div>
+        <p className="eyebrow">Ask for a call</p>
+        <h2>Rather talk it through?</h2>
+        <p className="lead">Leave a number and the best time. No long form, and nothing to buy.</p>
+      </div>
+      <CallRequestForm language="en" guide="home-page"/>
     </section>
   </>
 }
