@@ -67,13 +67,13 @@ export default function Contact(){
  }
  return <section className="inner shell"><p className="eyebrow">Get a personalized quote</p><h1>Request a quote.</h1><div className="contact-grid"><div><p className="lead">Share a few details and we’ll contact you to review coverage options. No obligation.</p><div className="contact-list"><a href="tel:+18005424242"><small>Call</small>1-800-542-4242</a><a href="mailto:davidscarinsurance@gmail.com"><small>Email</small>davidscarinsurance@gmail.com</a><div><small>Office</small>14445 Victory Blvd.<br/>Van Nuys, CA 91401</div></div></div>
  <form className="form quote-form" onSubmit={submit} autoComplete="on">
- <fieldset className="coverage-picker"><legend>What would you like to insure?</legend><div>{(["auto","home","life"] as Coverage[]).map(item=><button key={item} type="button" className={coverage===item?"active":""} onClick={()=>setCoverage(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</div><input type="hidden" name="insurance-type" value={coverage}/></fieldset>
+ <fieldset className="coverage-picker"><legend>What would you like to insure?</legend><div>{(["auto","home","life"] as Coverage[]).map(item=><button key={item} type="button" aria-pressed={coverage===item} className={coverage===item?"active":""} onClick={()=>setCoverage(item)}>{item[0].toUpperCase()+item.slice(1)}</button>)}</div><input type="hidden" name="insurance-type" value={coverage}/></fieldset>
  <div className="form-section-title">Contact information</div>
  <label>First name<input required name="first-name" autoComplete="given-name" pattern={".*\\S.*"}/></label>
  <label>Last name<input required name="last-name" autoComplete="family-name" pattern={".*\\S.*"}/></label>
  <label>
    Date of birth
-   <span style={{position:"relative",display:"block"}}>
+   <span className="date-field">
      <input
        required
        type="text"
@@ -85,28 +85,12 @@ export default function Contact(){
        placeholder="MM/DD/YYYY"
        pattern="(?:0[1-9]|1[0-2])/(?:0[1-9]|[12]\d|3[01])/\d{4}"
        title="Enter date of birth as MM/DD/YYYY"
-       style={{paddingRight:"46px"}}
      />
      <button
        type="button"
        onClick={openDobPicker}
        aria-label="Choose date of birth from calendar"
        title="Choose date"
-       style={{
-         position:"absolute",
-         right:"8px",
-         top:"50%",
-         transform:"translateY(-50%)",
-         width:"32px",
-         height:"32px",
-         display:"grid",
-         placeItems:"center",
-         padding:0,
-         border:"0",
-         background:"transparent",
-         cursor:"pointer",
-         color:"currentColor"
-       }}
      >
        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
          <path d="M7 3v3M17 3v3M4.5 9h15M6.5 5h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
@@ -118,15 +102,6 @@ export default function Contact(){
        tabIndex={-1}
        aria-hidden="true"
        onChange={e=>setDobText(dateToDisplay(e.target.value))}
-       style={{
-         position:"absolute",
-         width:"1px",
-         height:"1px",
-         opacity:0,
-         pointerEvents:"none",
-         right:0,
-         bottom:0
-       }}
      />
    </span>
  </label>
@@ -138,7 +113,7 @@ export default function Contact(){
  <label>Personal or commercial?<select name="auto-type" value={autoType} onChange={e=>setAutoType(e.target.value)}><option value="personal">Personal Auto</option><option value="commercial">Commercial Auto</option></select></label>
  <label>How many vehicles?<select name="vehicle-count" value={vehicleCount} onChange={e=>setVehicleCount(Number(e.target.value))}>{[1,2,3,4,5,6].map(n=><option key={n} value={n}>{n} {n===1?"vehicle":"vehicles"}</option>)}</select></label>
  {autoType==="commercial"&&<><label>Business name<input required name="business-name" autoComplete="organization"/></label><label>Business type / operations<input required name="business-type" placeholder="e.g. plumbing, delivery, construction"/></label><label className="wide">Business address<input required name="business-address" autoComplete="street-address"/></label></>}
- {Array.from({length:vehicleCount},(_,i)=><fieldset key={i} className="wide" style={{border:"1px solid #d6dee8",borderRadius:12,padding:16,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:16,minWidth:0}}>
+ {Array.from({length:vehicleCount},(_,i)=><fieldset key={i} className="form-group">
  <legend>Vehicle {i+1}</legend>
  <label>VIN<input required name={`vehicle-${i+1}-vin`} minLength={17} maxLength={17} pattern="[A-HJ-NPR-Za-hj-npr-z0-9]{17}" title="Enter the 17-character VIN (no I, O, or Q)" placeholder="17-character VIN" autoCapitalize="characters" autoComplete="off"/></label>
  <label>Year<input required name={`vehicle-${i+1}-year`} inputMode="numeric" pattern="[0-9]{4}" placeholder="2022"/></label>
@@ -150,7 +125,7 @@ export default function Contact(){
  <label>Additional drivers?<select name="additional-auto" value={driverCount?"Yes":"No"} onChange={e=>setDriverCount(e.target.value==="Yes"?1:0)}><option>No</option><option>Yes</option></select></label>
  {driverCount>0&&<>
  <p className="wide form-note">Add anyone else who will drive the vehicles. Your contact information above is for the primary driver.</p>
- {Array.from({length:driverCount},(_,i)=><fieldset key={i} className="wide" style={{border:"1px solid #d6dee8",borderRadius:12,padding:16,display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,220px),1fr))",gap:16,minWidth:0}}>
+ {Array.from({length:driverCount},(_,i)=><fieldset key={i} className="form-group">
  <legend>Additional driver {i+1}</legend>
  <label>First name<input required name={`driver-${i+1}-firstName`} autoComplete="off" pattern={".*\\S.*"}/></label>
  <label>Last name<input required name={`driver-${i+1}-lastName`} autoComplete="off" pattern={".*\\S.*"}/></label>
@@ -159,7 +134,7 @@ export default function Contact(){
  <label>License number (if available)<input name={`driver-${i+1}-licenseNumber`} autoComplete="off"/></label>
  <label>License state or country (if available)<input name={`driver-${i+1}-licenseState`} placeholder="e.g. California" autoComplete="off"/></label>
  </fieldset>)}
- <div className="wide" style={{display:"flex",gap:12,flexWrap:"wrap"}}><button className="button" type="button" disabled={driverCount>=5} onClick={()=>setDriverCount(n=>Math.min(5,n+1))}>+ Add another driver</button><button className="button" type="button" onClick={()=>setDriverCount(n=>Math.max(0,n-1))}>Remove last driver</button></div>
+ <div className="wide form-actions"><button className="button" type="button" disabled={driverCount>=5} onClick={()=>setDriverCount(n=>Math.min(5,n+1))}>+ Add another driver</button><button className="button" type="button" onClick={()=>setDriverCount(n=>Math.max(0,n-1))}>Remove last driver</button></div>
  {driverCount===5&&<p className="wide form-note">For more than five additional drivers, include the remaining details in the notes or call us.</p>}
  </>}
  </>}
@@ -168,7 +143,7 @@ export default function Contact(){
  <label className="wide optional-note">Anything else we should know?<textarea name="notes" rows={3} placeholder="Optional"/></label>
  <label className="check"><input type="checkbox" name="sms-consent" value="yes"/><span>I agree to receive text messages from David’s Insurance about my insurance inquiry, requested quote, appointments, and customer service. Message frequency varies. Message and data rates may apply. Consent is not a condition of purchase. Reply STOP to opt out or HELP for help. View our <a href="/privacy">Privacy Policy</a> and <a href="/terms">Terms &amp; Conditions</a>.</span></label>
  <button className="button primary" type="submit" disabled={status==="sending"}>{status==="sending"?"Sending...":status==="success"?"✓ Request received":"Submit quote request"}</button>
- {msg&&<p className="form-note" role={status==="error"?"alert":"status"} style={{fontWeight:700,color:status==="error"?"#b42318":"#23613c"}}>{msg}</p>}
+ {msg&&<p className={`form-note form-result${status==="error"?" error":""}`} role={status==="error"?"alert":"status"}>{msg}</p>}
  <p className="form-note">Submitting this form does not bind or change insurance coverage.</p>
  </form></div></section>
 }

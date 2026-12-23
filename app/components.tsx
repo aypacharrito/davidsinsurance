@@ -3,7 +3,12 @@ import Link from "next/link";
 export function Header(){
   return <header className="site-header">
     <div className="shell nav">
-      <Link href="/" aria-label="David's Insurance home"><img src="/davids-insurance-logo.svg" alt="David's Insurance"/></Link>
+      <Link href="/" aria-label="David's Insurance home">
+        <picture>
+          <source srcSet="/davids-insurance-logo-dark.svg" media="(prefers-color-scheme: dark)"/>
+          <img src="/davids-insurance-logo.svg" alt="David's Insurance" width={220} height={55}/>
+        </picture>
+      </Link>
       <nav aria-label="Main navigation">
         <Link href="/#services">Insurance</Link>
         <Link href="/contact">Contact</Link>
@@ -17,7 +22,7 @@ export function Footer(){
   return <footer>
     <div className="shell footer-grid">
       <div>
-        <img src="/davids-insurance-logo.svg" alt="David's Insurance"/>
+        <img src="/davids-insurance-logo.svg" alt="David's Insurance" width={220} height={55} loading="lazy"/>
         <p>Real help finding coverage that fits your needs and your budget.</p>
       </div>
       <div>
